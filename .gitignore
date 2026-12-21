@@ -1,5 +1,10 @@
+.venv/
 venv/
-*.pt
-*.mp4
 __pycache__/
+*.pt
+!models/sack-demo.pt
+*.mp4
+runs/
 dataset/
+.pytest_cache/
+.ruff_cache/

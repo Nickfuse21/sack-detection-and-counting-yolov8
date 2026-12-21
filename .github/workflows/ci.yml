@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -q
+      - name: Count a generated clip with the bundled model
+        run: |
+          python -m sackcount synth --video /tmp/demo.mp4 --sacks 9 --seed 3
+          python -m sackcount count /tmp/demo.mp4 --line 0.55,0.05,0.55,0.95 --expected 9 --out /tmp/run

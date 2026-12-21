@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sack counter</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Sack counter</div>
+  <nav><a href="/docs">API</a><a href="https://github.com/Nickfuse21/sack-detection-and-counting-yolov8">Source</a></nav>
+</header>
+
+<main>
+  <section class="setup">
+    <h1>Count every bag that leaves the dock.</h1>
+    <p class="lede">Upload a clip from the loading bay or conveyor, draw the line bags cross, and check the count against the dispatch note.</p>
+
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="video/*" hidden>
+      <span id="dropText"><strong>Choose a video</strong> or drop it here</span>
+    </label>
+
+    <div class="stage" id="stage" hidden>
+      <canvas id="frame"></canvas>
+      <p class="hint">Drag across the frame to place the counting line. Bags crossing toward the arrow count as <em>in</em>.</p>
+    </div>
+
+    <div class="fields">
+      <label>Bags on the dispatch note <input type="number" id="expected" min="0" placeholder="optional"></label>
+      <label>Untrained site? Describe the bags <input type="text" id="prompts" placeholder="e.g. white sack, jute bag"></label>
+    </div>
+    <div class="actions">
+      <button id="start" disabled>Start counting</button>
+      <button id="demo" class="ghost">Run a generated clip</button>
+    </div>
+    <p class="error" id="error" hidden></p>
+  </section>
+
+  <section class="live" id="live" hidden>
+    <div class="live-head">
+      <div>
+        <div class="label" id="jobName"></div>
+        <div class="status" id="status"></div>
+      </div>
+      <button class="ghost small" id="stop" hidden>Stop</button>
+    </div>
+    <div class="screen"><img id="preview" alt="Annotated frame"></div>
+    <div class="bar"><i id="bar"></i></div>
+
+    <div class="numbers">
+      <div class="big"><span id="net">0</span><small>net count</small></div>
+      <div><span id="in">0</span><small>in</small></div>
+      <div><span id="out">0</span><small>out</small></div>
+      <div id="recBox" hidden><span id="rec"></span><small id="recLabel"></small></div>
+    </div>
+
+    <div class="report" id="report" hidden>
+      <div class="cols">
+        <div>
+          <h3 id="paceTitle">Pace</h3>
+          <div class="minutes" id="minutes"></div>
+          <p class="note" id="paceNote"></p>
+        </div>
+        <div>
+          <h3>Pauses</h3>
+          <ul class="plain" id="gaps"></ul>
+          <h3>Check by hand</h3>
+          <ul class="plain" id="doubt"></ul>
+        </div>
+      </div>
+      <div class="downloads" id="downloads"></div>
+    </div>
+
+    <h3>Counts as they happen</h3>
+    <ol class="events" id="events"></ol>
+  </section>
+</main>
+
+<section class="history">
+  <h3>Recent jobs</h3>
+  <table><thead><tr><th>Clip</th><th>Status</th><th class="num">Net</th><th class="num">Expected</th></tr></thead>
+  <tbody id="jobs"></tbody></table>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

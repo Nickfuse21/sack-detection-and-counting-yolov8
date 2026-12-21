@@ -1,0 +1,101 @@
+{
+  "clips": 12,
+  "true_total": 114,
+  "line_crossing": {
+    "exact": 1.0,
+    "mae": 0.0,
+    "total_counted": 114
+  },
+  "centroid_dedupe": {
+    "exact": 0.0,
+    "mae": 103.33,
+    "total_counted": 1354
+  },
+  "seconds": 193.7,
+  "per_clip": [
+    {
+      "seed": 5000,
+      "speed": 12.1,
+      "truth": 12,
+      "line": 12,
+      "centroid": 117
+    },
+    {
+      "seed": 5001,
+      "speed": 6.7,
+      "truth": 10,
+      "line": 10,
+      "centroid": 125
+    },
+    {
+      "seed": 5002,
+      "speed": 11.2,
+      "truth": 8,
+      "line": 8,
+      "centroid": 88
+    },
+    {
+      "seed": 5003,
+      "speed": 6.5,
+      "truth": 11,
+      "line": 11,
+      "centroid": 93
+    },
+    {
+      "seed": 5004,
+      "speed": 9.0,
+      "truth": 8,
+      "line": 8,
+      "centroid": 107
+    },
+    {
+      "seed": 5005,
+      "speed": 9.6,
+      "truth": 9,
+      "line": 9,
+      "centroid": 134
+    },
+    {
+      "seed": 5006,
+      "speed": 9.5,
+      "truth": 11,
+      "line": 11,
+      "centroid": 103
+    },
+    {
+      "seed": 5007,
+      "speed": 8.6,
+      "truth": 6,
+      "line": 6,
+      "centroid": 110
+    },
+    {
+      "seed": 5008,
+      "speed": 8.6,
+      "truth": 11,
+      "line": 11,
+      "centroid": 100
+    },
+    {
+      "seed": 5009,
+      "speed": 4.1,
+      "truth": 10,
+      "line": 10,
+      "centroid": 114
+    },
+    {
+      "seed": 5010,
+      "speed": 7.3,
+      "truth": 12,
+      "line": 12,
+      "centroid": 122
+    },
+    {
+      "seed": 5011,
+      "speed": 5.4,
+      "truth": 6,
+      "line": 6,
+      "centroid": 141
+    }
+  ]
+}
