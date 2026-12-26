@@ -13,6 +13,7 @@ class Settings:
     webhook_url: str = os.getenv("SACKCOUNT_WEBHOOK_URL", "")
     webhook_secret: str = os.getenv("SACKCOUNT_WEBHOOK_SECRET", "")
     api_key: str = os.getenv("SACKCOUNT_API_KEY", "")
+    reconnect_max_s: float = float(os.getenv("SACKCOUNT_RECONNECT_MAX_S", "600"))
     conf: float = float(os.getenv("SACKCOUNT_CONF", "0.35"))
 
 

@@ -28,7 +28,7 @@ from fastapi.staticfiles import StaticFiles
 from sackcount import __version__
 from sackcount.detectors import DetectorConfig, YoloTracker
 from sackcount.geometry import CountLine
-from sackcount.pipeline import CountingRun, RunConfig
+from sackcount.pipeline import CountingRun, RunConfig, hide_password
 from sackcount.settings import settings
 from sackcount.webhooks import WebhookSender
 
@@ -50,6 +50,7 @@ class Job:
     truth: int | None = None
     report: dict | None = None
     error: str | None = None
+    connected: bool = True  # False while a lost camera is being reconnected
     preview: bytes | None = None
     stop: threading.Event = field(default_factory=threading.Event)
 
@@ -68,6 +69,7 @@ class Job:
             "truth": self.truth,
             "report": self.report,
             "error": self.error,
+            "connected": self.connected,
         }
 
 
@@ -93,6 +95,11 @@ class JobStore:
             job.total_frames = run.total_frames
             for p in run:
                 job.frame, job.counts = p.frame, p.counts
+                if p.connected != job.connected:
+                    job.connected = p.connected
+                    if self.webhook:
+                        state = "camera.back" if p.connected else "camera.lost"
+                        self.webhook.send({"type": state, "job": job.id, "counts": p.counts})
                 for e in p.new_events:
                     job.recent.append(e.to_dict())
                     if self.webhook:
@@ -102,7 +109,9 @@ class JobStore:
                 if job.stop.is_set():
                     break
             job.report = run.report()
-            job.status = "stopped" if job.stop.is_set() else "done"
+            if run.camera_lost:
+                job.error = f"the camera did not come back within {cfg.reconnect_max_s:g} s"
+            job.status = "stopped" if job.stop.is_set() or run.camera_lost else "done"
             if self.webhook:
                 self.webhook.send({"type": "job.finished", "job": job.id, "report": {**job.report, "events": None}})
         except Exception as e:  # report the failure on the job instead of losing it in a thread
@@ -155,7 +164,7 @@ def create_app(store: JobStore | None = None) -> FastAPI:
             raise HTTPException(422, "source must be an rtsp:// camera URL")
         if anchor not in ("center", "bottom"):
             raise HTTPException(422, "anchor is 'center' or 'bottom'")
-        job = Job(uuid.uuid4().hex[:12], name=file.filename if file else source, expected=expected)
+        job = Job(uuid.uuid4().hex[:12], name=file.filename if file else hide_password(source), expected=expected)
         if file is not None:
             target = store.dir(job.id) / "input" / Path(file.filename or "clip.mp4").name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -170,7 +179,13 @@ def create_app(store: JobStore | None = None) -> FastAPI:
                         raise HTTPException(413, f"clip is over {settings.max_upload_mb} MB")
                     f.write(chunk)
             source = str(target)
-        cfg = RunConfig(line=parse_line(line), expected=expected, anchor_mode=anchor, stride=max(1, stride))
+        cfg = RunConfig(
+            line=parse_line(line),
+            expected=expected,
+            anchor_mode=anchor,
+            stride=max(1, stride),
+            reconnect_max_s=settings.reconnect_max_s,
+        )
         weights = "yoloe-11s-seg.pt" if prompts else settings.weights
         det = DetectorConfig(
             weights=weights,

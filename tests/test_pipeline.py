@@ -67,7 +67,7 @@ def test_short_dispatch_is_flagged(clip):
     path, scene = clip
     cfg = RunConfig(line=CountLine((0.55, 0.05), (0.55, 0.95)), expected=9)
     rec = CountingRun(str(path), TruthTracker(scene), cfg).finish()["reconciliation"]
-    assert rec == {"expected": 9, "counted": 7, "difference": -2, "status": "short"}
+    assert rec == {"expected": 9, "counted": 7, "difference": -2, "status": "short", "complete": True}
 
 
 def test_old_centroid_method_overcounts_moving_sacks():

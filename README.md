@@ -25,7 +25,9 @@ clear "matched / 3 short / 2 over" against what the paperwork says.
   breaks, belt stops), counts below 50 % confidence to check by hand, and the
   annotated video as evidence.
 - **Live cameras.** Point it at an `rtsp://` stream; each count can be sent to
-  your WMS or ERP as a signed webhook.
+  your WMS or ERP as a signed webhook. If the camera or the network drops, the
+  counter reconnects and carries on with the same count. The report lists when
+  nobody was watching, and the dispatch check says it is not complete.
 - **New sites without labelling from scratch.** Describe the bags in words
   ("white sack, jute bag") to use an open-vocabulary detector (YOLOE) on day one,
   then draft labels from your own footage and fine-tune a small model.
@@ -121,7 +123,8 @@ Set `SACKCOUNT_WEBHOOK_URL` (and `SACKCOUNT_WEBHOOK_SECRET`). Each count posts
  "event": {"track_id": 57, "direction": "in", "frame": 1830, "time_s": 73.2, "conf": 0.91, "label": "sack"}}
 ```
 
-and a `job.finished` event carries the report. The `Sackcount-Signature` header
+and a `job.finished` event carries the report. `camera.lost` and `camera.back`
+are sent when a live camera drops and returns. The `Sackcount-Signature` header
 is `t=<unix time>,v1=<HMAC-SHA256 of "t.body">`; `sackcount.webhooks.verify`
 checks it. Deliveries retry on 5xx, 429 and network errors.
 
@@ -131,6 +134,7 @@ checks it. Deliveries retry on 5xx, 429 and network errors.
 | --- | --- | --- |
 | `SACKCOUNT_WEIGHTS` | `models/sack-demo.pt` | detector weights |
 | `SACKCOUNT_CONF` | `0.35` | detection confidence |
+| `SACKCOUNT_RECONNECT_MAX_S` | `600` | how long to keep trying a camera that went away before writing the report |
 | `SACKCOUNT_RUNS` | `runs` | where jobs write their files |
 | `SACKCOUNT_MAX_UPLOAD_MB` | `500` | upload limit |
 | `SACKCOUNT_API_KEY` | | require `X-API-Key` on writes |

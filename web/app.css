@@ -34,6 +34,7 @@ button.small { padding: 6px 14px; font-size: 13px; }
 .live-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
 .label { font-weight: 600; }
 .status { font-size: 13px; color: var(--muted); }
+.status.lost { color: var(--accent); font-weight: 600; }
 .screen { background: #1c1c1c; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; }
 .screen img { width: 100%; display: block; }
 .bar { height: 3px; background: var(--rule); }
