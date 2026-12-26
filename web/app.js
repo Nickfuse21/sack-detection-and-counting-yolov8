@@ -139,8 +139,9 @@ function setNum(id, v) {
 function render(job) {
   $("jobName").textContent = job.name;
   const pct = job.progress != null ? Math.round(job.progress * 100) : null;
-  const label = { queued: "Waiting", running: pct != null ? `Counting · ${pct}%` : "Counting live", done: "Finished", stopped: "Stopped", failed: `Failed: ${job.error}` }[job.status];
+  const label = { queued: "Waiting", running: !job.connected ? "Camera lost, reconnecting" : pct != null ? `Counting · ${pct}%` : "Counting live", done: "Finished", stopped: job.error ? `Stopped: ${job.error}` : "Stopped", failed: `Failed: ${job.error}` }[job.status];
   $("status").textContent = label + (job.truth != null ? ` · generated with ${job.truth} sacks` : "");
+  $("status").classList.toggle("lost", job.status === "running" && !job.connected);
   $("bar").style.width = `${job.status === "done" ? 100 : pct || 0}%`;
   $("stop").hidden = job.status !== "running";
   if (job.frame > 0) $("preview").src = `/api/jobs/${job.id}/preview.jpg?f=${job.frame}`;
@@ -153,6 +154,7 @@ function render(job) {
     const done = ["done", "stopped"].includes(job.status);
     $("rec").className = done ? (diff === 0 ? "matched" : diff < 0 ? "short" : "over") : "";
     $("recLabel").textContent = !done ? "against dispatch note" : diff === 0 ? "matches dispatch note" : `${Math.abs(diff)} ${diff < 0 ? "short" : "over"}`;
+    if (done && job.report?.outages.length) $("recLabel").textContent += ", camera was away";
   } else $("recBox").hidden = true;
 
   const list = $("events");
@@ -174,6 +176,8 @@ function showReport(job) {
   $("minutes").innerHTML = pace.map((v, i) => `<i style="height:${(Math.max(0, v) / max) * 100}%" title="${fmtTime(i * span)}: ${v} bags"></i>`).join("");
   $("paceNote").textContent = r.rate_per_min != null ? `${r.rate_per_min} bags per minute over ${fmtTime(r.video.duration_s)}; processed at ${r.processing.fps} frames a second.` : "";
   $("gaps").innerHTML = r.idle_gaps.length ? r.idle_gaps.map((g) => `<li>${fmtTime(g.from_s)} to ${fmtTime(g.to_s)} · ${Math.round(g.length_s)} s idle</li>`).join("") : "<li>No pause longer than 20 s</li>";
+  $("outageBox").hidden = !r.outages.length;
+  $("outages").innerHTML = r.outages.map((o) => `<li>${fmtTime(o.from_s)} to ${fmtTime(o.to_s)} · ${Math.round(o.length_s)} s not watched</li>`).join("");
   $("doubt").innerHTML = r.low_confidence.length ? r.low_confidence.map((e) => `<li>${fmtTime(e.time_s)} · bag #${e.track_id} · ${Math.round(e.conf * 100)}%</li>`).join("") : "<li>Every count was confident</li>";
   $("downloads").innerHTML = ["events.csv", "report.json", "annotated.mp4"].map((f) => `<a href="/api/jobs/${job.id}/files/${f}">${f}</a>`).join("");
 }

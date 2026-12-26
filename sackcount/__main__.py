@@ -36,7 +36,13 @@ def cmd_count(a: argparse.Namespace) -> int:
         conf=a.conf,
         device=a.device,
     )
-    cfg = RunConfig(line=_line(a.line), expected=a.expected, anchor_mode=a.anchor, stride=a.stride)
+    cfg = RunConfig(
+        line=_line(a.line),
+        expected=a.expected,
+        anchor_mode=a.anchor,
+        stride=a.stride,
+        reconnect_max_s=a.reconnect_max,
+    )
     run = CountingRun(a.source, YoloTracker(det), cfg, out_dir=Path(a.out))
     hook = WebhookSender(a.webhook, settings.webhook_secret) if a.webhook else None
     try:
@@ -50,9 +56,13 @@ def cmd_count(a: argparse.Namespace) -> int:
     report = run.report()
     if hook:
         hook.close()
-    summary = {k: report[k] for k in ("counts", "rate_per_min", "idle_gaps", "reconciliation") if k in report}
+    summary = {
+        k: report[k] for k in ("counts", "rate_per_min", "idle_gaps", "outages", "reconciliation") if k in report
+    }
     print(json.dumps(summary, indent=2))
     print(f"report, events.csv and annotated.mp4 in {a.out}/", file=sys.stderr)
+    if report["outages"]:
+        print(f"the camera was away for {report['unwatched_s']} s, check those minutes by hand", file=sys.stderr)
     rec = report.get("reconciliation")
     return 0 if rec is None or rec["status"] == "matched" else 3
 
@@ -115,6 +125,12 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--anchor", choices=["center", "bottom"], default="center")
     c.add_argument("--stride", type=int, default=1)
     c.add_argument("--device")
+    c.add_argument(
+        "--reconnect-max",
+        type=float,
+        default=settings.reconnect_max_s,
+        help="seconds to keep trying a camera that went away",
+    )
     c.add_argument("--webhook", help="POST each count here (signed with SACKCOUNT_WEBHOOK_SECRET)")
     c.add_argument("--out", default="runs/latest")
     c.set_defaults(fn=cmd_count)
